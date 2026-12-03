@@ -30,6 +30,28 @@ bash tests/run_runtime_tests.sh
 
 The suite checks scene loading, class kits, standard 5e natural-roll handling, movement and advantage, story branches, initiative and an attack turn, plus the Ollama-compatible structured response against a deterministic local mock server. GitHub Actions runs these checks on pushes and pull requests.
 
+### Playthrough with your real local model
+
+Start Ollama locally. Pull a model if you do not already have one, and pass its exact
+tag from `ollama list` as the final argument:
+
+```sh
+ollama pull qwen2.5:7b
+godot --headless --editor --path . --quit
+godot --headless --path . --script res://tests/ollama_playthrough.gd -- qwen2.5:7b
+```
+
+This opt-in check uses only `127.0.0.1:11434` and sends two predefined fictional
+intents through the actual game scene. Game dice are fixed for repeatability. A pass
+requires two valid structured model responses, the gate and clue updates, and the
+joint investigation ending after tactical combat. If the endpoint is unreachable,
+the model is missing, or the game falls back to local intent handling, the command
+exits nonzero. Model responses may vary; a failed action can indicate that the
+selected model did not resolve this scenario as expected.
+
+The regular runtime suite runs this same playthrough against its mock only. Do not
+run that suite while a real Ollama server is occupying port 11434.
+
 ## Rules scope
 
 The prototype uses SRD 5.1 / 2014 fifth-edition-style level-one class kits, ability checks, saves, proficiency, attack rolls, Armor Class, hit points, initiative, movement, actions, bonus actions, spells, class features, conditions, and weapon damage. It is a focused prototype rather than a complete implementation of every player option or rule. AI proposals are constrained and treated as suggestions; the game validates DC bounds and applies all game-state changes itself.

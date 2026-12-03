@@ -17,6 +17,18 @@ ACTION = {
 }
 
 
+INVESTIGATION = {
+    "narration": "You kneel by the ossuary and study the churned earth.",
+    "action": "investigate",
+    "ability": "intelligence",
+    "skill": "investigation",
+    "target": "ossuary",
+    "dc": 12,
+    "consequence_on_success": "You find fresh tracks.",
+    "consequence_on_failure": "The dirt gives up no clear lead.",
+}
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/health":
@@ -38,7 +50,10 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(request.get("format"), dict) or "messages" not in request:
             self.send_error(400, "Expected structured chat request")
             return
-        response = {"message": {"role": "assistant", "content": json.dumps(ACTION)}}
+        user_text = request["messages"][-1].get("content", "")
+        intent = user_text.rpartition("PLAYER INTENT:")[2].lower()
+        action = INVESTIGATION if "ossuary" in intent else ACTION
+        response = {"message": {"role": "assistant", "content": json.dumps(action)}}
         body = json.dumps(response).encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "application/json")

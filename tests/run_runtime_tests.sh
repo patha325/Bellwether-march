@@ -19,3 +19,5 @@ curl --silent --fail http://127.0.0.1:11434/health >/dev/null
 
 timeout 60s godot --headless --editor --path . --quit
 timeout 60s godot --headless --path . --script res://tests/runtime_smoke.gd
+# Check the playable path against the fixture, without requiring Ollama in CI.
+timeout 30s godot --headless --path . --script res://tests/ollama_playthrough.gd -- test-model
